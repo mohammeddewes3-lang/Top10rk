@@ -127,6 +127,7 @@ body{background:#050505}
     <div class="lbl">Plateformes</div>
     <div id="tabs"></div>
     <hr>
+    <button class="it" id="mSh">📤&nbsp; Partager en story</button>
     <button class="it" id="mDl">⬇&nbsp; Télécharger l'image</button>
     <button class="it" id="mIntro">↺&nbsp; Revoir l'intro</button>
     <button class="it" id="mHome">📲&nbsp; Mettre sur mon écran</button>
@@ -156,6 +157,7 @@ input{background:var(--card);border:1.5px solid var(--line);border-radius:12px;p
 <main class="main">
   <section class="prev">
     <canvas id="cv" width="1080" height="1920" aria-label="Aperçu de l'image du classement"></canvas>
+    <button class="dl sh" id="sh">📤 Partager en story</button>
     <button class="dl" id="dl">Télécharger l'image</button>
   </section>
   <section class="ed" hidden>
@@ -204,6 +206,7 @@ input{background:var(--card);border:1.5px solid var(--line);border-radius:12px;p
 .ov img{max-height:78vh;max-width:100%;border-radius:16px}
 .ov p{text-align:center;margin:12px 0}
 .ov button{border:0;border-radius:999px;padding:12px 22px;background:#fff;color:#000;font-weight:700;min-height:44px}
+.dl.sh{background:linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);color:#fff;margin-bottom:10px}
 </style>
 <div class="ov" id="ov" role="dialog" aria-label="Image à enregistrer">
   <div style="text-align:center"><img id="ovi" alt="Classement à enregistrer"><p>Appuie longuement sur l'image pour l'enregistrer dans ta galerie.</p><button id="ovx">Fermer</button></div>
@@ -301,6 +304,17 @@ $('burg').onclick=()=>menu(true);$('dwx').onclick=()=>menu(false);$('sh').onclic
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.p=b.dataset.k;all();setTimeout(()=>menu(false),180);scrollTo({top:0,behavior:'smooth'})}};
 $('mDl').onclick=()=>{menu(false);$('dl').click()};
+$('mSh').onclick=()=>{menu(false);$('sh').click()};
+$('sh').onclick=()=>{
+  const name=`top10-rk-${P[S.p].name.toLowerCase().replace(/\s/g,'-')}-2026.png`;
+  cv.toBlob(async b=>{
+    try{
+      const f=new File([b],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+    }catch(e){if(e&&e.name==='AbortError')return}
+    overlay();
+  },'image/png');
+};
 
 $('mIntro').onclick=()=>location.reload();
 const STEPS={ios:['Ouvre ce lien dans <b>Safari</b> (si tu es dans Insta ou l\'app Claude, touche ⋯ puis « Ouvrir dans Safari »).','Touche le bouton <span class="k">Partager</span> (le carré avec la flèche vers le haut).','Descends et choisis <span class="k">Sur l\'écran d\'accueil</span>, puis <span class="k">Ajouter</span>.'],
